@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10069F">
+<title>CP88 Live Set – verbindingstest</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>CP88 Live Set</h1><p>Verbindingstest · leest alleen, schrijft niets</p></header>
+<main>
+  <p id="status" role="status">Sluit de CP88 aan op USB TO HOST en zet hem aan.</p>
+  <button id="connect">Verbinden</button>
+  <section id="test" hidden>
+    <label>MIDI-uitgang <select id="output"></select></label>
+    <div class="row">
+      <label>Pagina <select id="page"></select></label>
+      <label>Plek <select id="set"></select></label>
+    </div>
+    <button id="read">Klank uitlezen</button>
+  </section>
+  <section id="result" hidden>
+    <p id="slot"></p>
+    <h2 id="name"></h2>
+    <ul id="sections"></ul>
+  </section>
+  <details>
+    <summary>Logboek</summary>
+    <pre id="log"></pre>
+    <button id="copy" class="secondary">Kopieer logboek</button>
+  </details>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
