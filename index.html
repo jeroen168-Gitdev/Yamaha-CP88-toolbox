@@ -4,29 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10069F">
-<title>CP88 Live Set – verbindingstest</title>
+<title>CP88 Live Set</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><h1>CP88 Live Set</h1><p>Verbindingstest · leest alleen, schrijft niets</p></header>
+<header><h1>CP88 Live Set</h1><p>Versie 0.2 · uitlezen en backup · schrijft niets naar de piano</p></header>
 <main>
-  <p id="status" role="status">Sluit de CP88 aan op USB TO HOST en zet hem aan.</p>
-  <button id="connect">Verbinden</button>
-  <section id="test" hidden>
-    <label>MIDI-uitgang <select id="output"></select></label>
-    <div class="row">
-      <label>Pagina <select id="page"></select></label>
-      <label>Plek <select id="set"></select></label>
-    </div>
-    <button id="read">Klank uitlezen</button>
+  <p id="demoBanner" hidden>DEMO – verzonnen klanken</p>
+  <p id="status" role="status">Sluit de CP88 aan op USB TO HOST, of probeer de demomodus.</p>
+  <div id="progress" hidden>
+    <progress id="bar"></progress><p id="progressText"></p>
+    <button id="cancel" class="secondary">Stoppen</button>
+  </div>
+
+  <div class="row"><button id="connect">Verbinden</button><button id="demo" class="secondary">Demomodus</button></div>
+  <label id="outputLabel" hidden>MIDI-uitgang <select id="output"></select></label>
+
+  <nav class="pager">
+    <button id="prev" class="secondary" aria-label="Vorige pagina">‹</button>
+    <select id="page" aria-label="Pagina"></select>
+    <button id="next" class="secondary" aria-label="Volgende pagina">›</button>
+  </nav>
+  <div id="grid"></div>
+  <p id="count"></p>
+
+  <section id="detail" hidden>
+    <p id="slot"></p><h2 id="name"></h2><ul id="sections"></ul>
+    <button id="readOne" class="secondary">Deze klank uitlezen</button>
   </section>
-  <section id="result" hidden>
-    <p id="slot"></p>
-    <h2 id="name"></h2>
-    <ul id="sections"></ul>
-  </section>
+
+  <h3>Uitlezen</h3>
+  <div class="row"><button id="readPage">Deze pagina</button><button id="readAll">Alles</button></div>
+  <div class="row range">
+    <label>Van <select id="from"></select></label>
+    <label>Tot en met <select id="to"></select></label>
+    <button id="readRange" class="secondary">Deze pagina’s</button>
+  </div>
+
+  <h3>Backup</h3>
+  <div class="row"><button id="save">Opslaan</button><button id="open" class="secondary">Openen</button></div>
+  <input type="file" id="file" hidden>
+
   <details>
     <summary>Logboek</summary>
     <pre id="log"></pre>

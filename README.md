@@ -1,6 +1,7 @@
-# CP88 Live Set – verbindingstest (0.1)
+# CP88 Live Set – versie 0.2
 
-Leest een Live Set Sound uit een Yamaha CP88. Stuurt alleen leesverzoeken.
+Leest Live Set Sounds uit een Yamaha CP88, toont ze per pagina en bewaart een backup (.syx). Stuurt alleen leesverzoeken.
+De backup bevat alleen Live Set Sounds, geen systeeminstellingen: bewaar daarnaast een .X9A op USB-stick.
 
 ## Op GitHub Pages zetten
 1. Maak op github.com een publieke repository, bijvoorbeeld `cp88`.
@@ -9,10 +10,9 @@ Leest een Live Set Sound uit een Yamaha CP88. Stuurt alleen leesverzoeken.
 4. Na een paar minuten staat de app op `https://<gebruikersnaam>.github.io/cp88/`.
 
 ## Testen
-1. Verbind de tablet met USB TO HOST van de CP88 en zet de piano aan.
-2. Open de link in Chrome, tik op Verbinden en sta MIDI toe.
-3. Lees een klank uit en vergelijk de naam met het scherm van de CP88.
-4. Chrome-menu → Toevoegen aan startscherm.
+1. Zonder piano: tik op Demomodus en daarna op Alles.
+2. Met piano: verbind USB TO HOST, zet de CP88 aan, tik op Verbinden, sta MIDI toe en lees een pagina uit.
+3. Vergelijk de namen met het scherm van de CP88.
 
 ## Op de Linux-pc zonder internet
 `python3 -m http.server 8000 --bind 127.0.0.1` in deze map, daarna http://localhost:8000 in Chrome.

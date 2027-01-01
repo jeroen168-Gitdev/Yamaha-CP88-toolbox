@@ -1,4 +1,4 @@
-// CP88/CP73 SysEx: alleen wat de verbindingstest nodig heeft.
+// CP88/CP73 SysEx: uitlezen en backupbestanden.
 // Protocol overgenomen uit cp-liveset (MIT, (c) 2026 Michiel De Wilde).
 const GROUP = [0x7F, 0x1C], MODEL = 0x08;
 export const HEADER = 0x0E, FOOTER = 0x0F, MESSAGES_PER_SOUND = 19;
@@ -17,7 +17,7 @@ export function parseDump(m) {
   const address = Array.from(m.slice(8, 11));
   const data = Array.from(m.slice(11, 11 + size));
   const sum = [MODEL, ...address, ...data, m[11 + size]].reduce((a, b) => a + b, 0);
-  return { address, data, checksumOk: (sum & 0x7F) === 0 };
+  return { address, data, raw: Array.from(m), checksumOk: (sum & 0x7F) === 0 };
 }
 
 export function summarize(blocks) {
@@ -60,4 +60,41 @@ export function readSound(inputs, output, page, set, { timeout = 2500 } = {}) {
     timer = setTimeout(() => done(reject, new Error(`Geen volledig antwoord (${blocks.length} van ${MESSAGES_PER_SOUND} berichten)`)), timeout);
     try { output.send(request); } catch (err) { done(reject, err); }
   });
+}
+
+export const isComplete = blocks => blocks.length === MESSAGES_PER_SOUND && blocks.every(b => b.checksumOk)
+  && new Set(blocks.map(b => b.address.join())).size === MESSAGES_PER_SOUND;
+
+// Backup = de ruwe berichten achter elkaar (.syx), in volgorde van pagina en plek.
+export function toSyx(sounds) {
+  const keys = Object.keys(sounds).sort((a, b) => slotIndex(a) - slotIndex(b));
+  return Uint8Array.from(keys.flatMap(k => sounds[k].flatMap(b => b.raw)));
+}
+const slotIndex = key => { const [p, s] = key.split(':').map(Number); return (p - 1) * 8 + s - 1; };
+
+export function fromSyx(bytes) {
+  const sounds = {};
+  let start = -1, group = null;
+  for (let i = 0; i < bytes.length; i++) {
+    if (bytes[i] === 0xF0) start = i;
+    else if (bytes[i] === 0xF7 && start >= 0) {
+      const msg = parseDump(bytes.subarray(start, i + 1));
+      start = -1;
+      if (!msg) continue;
+      const [a, p, s] = msg.address;
+      if (a === HEADER) group = [msg];
+      else if (group) {
+        group.push(msg);
+        if (a === FOOTER) {
+          const head = group[0].address;
+          if (head[1] !== p || head[2] !== s || p > 39 || s > 7 || !isComplete(group)) throw new Error('Het bestand bevat een beschadigde klank');
+          sounds[`${p + 1}:${s + 1}`] = group;
+          group = null;
+        }
+      }
+    }
+  }
+  if (group) throw new Error('Het bestand is afgebroken');
+  if (!Object.keys(sounds).length) throw new Error('Geen CP88-klanken gevonden in dit bestand');
+  return sounds;
 }
